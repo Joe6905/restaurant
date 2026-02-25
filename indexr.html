@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Ember &amp; Salt — Fine Dining</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400;1,600&family=Cormorant+SC:wght@300;400;600&family=Jost:wght@300;400;500&display=swap" rel="stylesheet"/>
+<style>
+:root {
+  --cream: #f5f0e8; --warm-white: #faf7f2; --charcoal: #1c1a17;
+  --ember: #b84a1e; --ember-light: #d4602e; --gold: #c9a84c;
+  --gold-light: #e8c96a; --muted: #8a7f72;
+  --border: rgba(201,168,76,0.25); --section-gap: 120px;
+}
+*, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+html { scroll-behavior:smooth; }
+body { background:var(--cream); color:var(--charcoal); font-family:'Jost',sans-serif; font-weight:300; overflow-x:hidden; cursor:none; }
+
+/* CURSOR */
+.cursor { position:fixed; width:10px; height:10px; background:var(--ember); border-radius:50%; pointer-events:none; z-index:99999; transform:translate(-50%,-50%); transition:width .3s,height .3s,background .3s; mix-blend-mode:multiply; }
+.cursor-ring { position:fixed; width:36px; height:36px; border:1px solid var(--ember); border-radius:50%; pointer-events:none; z-index:99998; transform:translate(-50%,-50%); transition:width .3s,height .3s; opacity:.6; }
+body:has(a:hover) .cursor, body:has(button:hover) .cursor { width:20px; height:20px; background:var(--gold); }
+body:has(a:hover) .cursor-ring, body:has(button:hover) .cursor-ring { width:56px; height:56px; opacity:.3; }
+
+/* GRAIN */
+body::before { content:''; position:fixed; inset:0; pointer-events:none; z-index:9997; opacity:.4;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.04'/%3E%3C/svg%3E"); }
+
+/* NAV */
+nav { position:fixed; top:0; left:0; right:0; z-index:1000; padding:28px 60px; display:flex; align-items:center; justify-content:space-between; transition:background .5s,padding .4s,box-shadow .4s; }
+nav.scrolled { background:rgba(245,240,232,.96); padding:18px 60px; box-shadow:0 1px 0 var(--border); backdrop-filter:blur(10px); }
+.nav-logo { font-family:'Cormorant SC',serif; font-size:1.3rem; font-weight:600; letter-spacing:.2em; color:var(--charcoal); text-decoration:none; }
+.nav-logo em { color:var(--ember); font-style:normal; }
+.nav-links { display:flex; gap:40px; list-style:none; }
+.nav-links a { font-size:.72rem; letter-spacing:.18em; text-transform:uppercase; color:var(--charcoal); text-decoration:none; position:relative; padding-bottom:2px; }
+.nav-links a::after { content:''; position:absolute; bottom:0; left:0; width:0; height:1px; background:var(--ember); transition:width .3s; }
+.nav-links a:hover::after { width:100%; }
+.nav-reserve { background:var(--charcoal) !important; color:var(--cream) !important; padding:10px 24px; border-radius:2px; font-size:.7rem !important; letter-spacing:.2em !important; }
+.nav-reserve:hover { background:var(--ember) !important; }
+.nav-reserve::after { display:none !important; }
+
+/* HERO */
+.hero { min-height:100vh; position:relative; display:flex; align-items:center; overflow:hidden; }
+.hero-bg { position:absolute; inset:0; background: radial-gradient(ellipse 80% 60% at 65% 40%,rgba(184,74,30,.12) 0%,transparent 60%), radial-gradient(ellipse 50% 80% at 30% 70%,rgba(201,168,76,.08) 0%,transparent 60%), linear-gradient(160deg,#f5f0e8 0%,#ede6d6 100%); }
+.hero-circle { position:absolute; right:-100px; top:50%; transform:translateY(-50%); width:700px; height:700px; border-radius:50%; background:linear-gradient(135deg,rgba(201,168,76,.15),rgba(184,74,30,.08)); border:1px solid rgba(201,168,76,.2); }
+.hero-circle-inner { position:absolute; inset:80px; border-radius:50%; border:1px solid rgba(201,168,76,.15); }
+.hero-content { position:relative; z-index:2; padding:0 60px; max-width:700px; animation:heroReveal 1.2s ease both; }
+@keyframes heroReveal { from{opacity:0;transform:translateY(30px)} to{opacity:1;transform:translateY(0)} }
+.hero-eyebrow { display:flex; align-items:center; gap:16px; margin-bottom:28px; animation:heroReveal 1s .2s ease both; }
+.hero-eyebrow-line { width:48px; height:1px; background:var(--ember); }
+.hero-eyebrow span { font-size:.65rem; letter-spacing:.3em; text-transform:uppercase; color:var(--ember); font-weight:500; }
+.hero-title { font-family:'Cormorant Garamond',serif; font-size:clamp(4rem,9vw,8rem); font-weight:300; line-height:.9; color:var(--charcoal); margin-bottom:10px; }
+.hero-title em { font-style:italic; color:var(--ember); display:block; }
+.hero-title-sub { font-family:'Cormorant SC',serif; font-size:clamp(1.2rem,2.5vw,2rem); font-weight:300; letter-spacing:.25em; color:var(--muted); margin-bottom:40px; animation:heroReveal 1s .4s ease both; }
+.hero-desc { font-size:.95rem; line-height:1.9; color:var(--muted); max-width:420px; margin-bottom:50px; animation:heroReveal 1s .5s ease both; }
+.hero-actions { display:flex; align-items:center; gap:28px; animation:heroReveal 1s .6s ease both; }
+.btn-primary { background:var(--ember); color:white; padding:16px 40px; border:none; border-radius:2px; font-family:'Jost',sans-serif; font-size:.72rem; font-weight:500; letter-spacing:.2em; text-transform:uppercase; cursor:pointer; text-decoration:none; display:inline-block; transition:background .3s,transform .2s; position:relative; overflow:hidden; }
+.btn-primary:hover { background:var(--ember-light); transform:translateY(-2px); }
+.btn-ghost { color:var(--charcoal); font-size:.72rem; letter-spacing:.18em; text-transform:uppercase; text-decoration:none; display:flex; align-items:center; gap:8px; transition:gap .3s; }
+.btn-ghost:hover { gap:14px; }
+.btn-ghost svg { width:18px; }
+.hero-scroll { position:absolute; bottom:40px; left:60px; display:flex; align-items:center; gap:16px; animation:heroReveal 1s 1s ease both; }
+.hero-scroll-line { width:1px; height:60px; background:linear-gradient(to bottom,transparent,var(--muted)); }
+.hero-scroll span { font-size:.6rem; letter-spacing:.3em; text-transform:uppercase; color:var(--muted); writing-mode:vertical-rl; }
+.hero-food { position:absolute; right:60px; top:50%; transform:translateY(-50%); width:440px; animation:heroReveal 1.2s .3s ease both; pointer-events:none; }
+.food-card-main { width:100%; aspect-ratio:3/4; border-radius:4px; overflow:hidden; box-shadow:0 40px 80px rgba(28,26,23,.25); position:relative; background:linear-gradient(160deg,#2a1a0e,#1c1209); }
+.food-illustration { width:100%; height:100%; display:flex; align-items:center; justify-content:center; font-size:8rem; position:relative; }
+.food-illustration::after { content:''; position:absolute; inset:0; background:radial-gradient(circle at 40% 40%,rgba(184,74,30,.3),transparent 60%); }
+.food-tag { position:absolute; bottom:28px; left:28px; background:rgba(245,240,232,.92); border-radius:2px; padding:12px 16px; backdrop-filter:blur(8px); }
+.food-tag-name { font-family:'Cormorant Garamond',serif; font-size:1.1rem; font-weight:600; color:var(--charcoal); }
+.food-tag-desc { font-size:.65rem; color:var(--muted); letter-spacing:.08em; margin-top:2px; }
+.food-card-small { position:absolute; width:160px; aspect-ratio:1; border-radius:4px; top:60px; left:-70px; background:linear-gradient(135deg,#1a2a1a,#0d1a0d); display:flex; align-items:center; justify-content:center; font-size:3rem; box-shadow:0 20px 40px rgba(28,26,23,.2); }
+.food-card-rating { position:absolute; bottom:-20px; right:-20px; background:var(--gold); width:90px; height:90px; border-radius:50%; display:flex; flex-direction:column; align-items:center; justify-content:center; box-shadow:0 10px 30px rgba(201,168,76,.4); }
+.food-card-rating .stars { font-size:.65rem; letter-spacing:2px; }
+.food-card-rating .score { font-family:'Cormorant Garamond',serif; font-size:1.3rem; font-weight:600; color:#fff; line-height:1; }
+.food-card-rating .label { font-size:.5rem; letter-spacing:.15em; text-transform:uppercase; color:rgba(255,255,255,.7); }
+
+/* SECTIONS */
+section { padding:var(--section-gap) 60px; position:relative; }
+.section-eyebrow { display:flex; align-items:center; gap:16px; margin-bottom:20px; }
+.section-eyebrow-line { width:32px; height:1px; background:var(--ember); }
+.section-eyebrow span { font-size:.62rem; letter-spacing:.3em; text-transform:uppercase; color:var(--ember); font-weight:500; }
+.section-title { font-family:'Cormorant Garamond',serif; font-size:clamp(2.5rem,5vw,4.5rem); font-weight:300; line-height:1.05; color:var(--charcoal); }
+.section-title em { font-style:italic; color:var(--ember); }
+
+/* ABOUT */
+.about { background:var(--charcoal); color:var(--cream); display:grid; grid-template-columns:1fr 1fr; gap:80px; align-items:center; }
+.about .section-eyebrow span { color:var(--gold-light); }
+.about .section-eyebrow-line { background:var(--gold); }
+.about .section-title { color:var(--cream); }
+.about-desc { font-size:1rem; line-height:2; color:rgba(245,240,232,.65); margin:28px 0 40px; }
+.about-stats { display:flex; gap:40px; padding-top:40px; border-top:1px solid rgba(201,168,76,.2); }
+.about-stat-num { font-family:'Cormorant Garamond',serif; font-size:2.8rem; font-weight:300; color:var(--gold-light); line-height:1; }
+.about-stat-label { font-size:.65rem; letter-spacing:.15em; text-transform:uppercase; color:rgba(245,240,232,.45); margin-top:6px; }
+.about-visual { position:relative; height:560px; }
+.about-img-main { position:absolute; top:0; right:0; width:78%; height:85%; border-radius:4px; background:linear-gradient(160deg,#2a1a0e,#1c1a17); display:flex; align-items:center; justify-content:center; font-size:6rem; overflow:hidden; }
+.about-img-main::after { content:''; position:absolute; inset:0; background:radial-gradient(circle at 30% 30%,rgba(184,74,30,.25),transparent 60%); }
+.about-img-small { position:absolute; bottom:0; left:0; width:52%; height:52%; border-radius:4px; background:linear-gradient(135deg,#1a2515,#101a0c); border:6px solid var(--charcoal); display:flex; align-items:center; justify-content:center; font-size:3.5rem; overflow:hidden; }
+.about-badge { position:absolute; top:40px; left:-20px; background:var(--ember); color:white; padding:14px 20px; border-radius:2px; font-family:'Cormorant SC',serif; font-size:.85rem; letter-spacing:.1em; box-shadow:0 10px 30px rgba(184,74,30,.4); z-index:2; }
+
+/* MENU */
+.menu { background:var(--warm-white); }
+.menu-header { display:flex; justify-content:space-between; align-items:flex-end; margin-bottom:60px; }
+.menu-tabs { display:flex; border:1px solid var(--border); border-radius:2px; overflow:hidden; }
+.menu-tab { padding:10px 24px; font-size:.68rem; letter-spacing:.15em; text-transform:uppercase; background:transparent; border:none; cursor:pointer; color:var(--muted); transition:all .3s; font-family:'Jost',sans-serif; }
+.menu-tab.active { background:var(--charcoal); color:var(--cream); }
+.menu-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:2px; }
+.menu-item { background:var(--cream); padding:36px 32px; position:relative; transition:background .3s,transform .3s; overflow:hidden; }
+.menu-item:hover { background:var(--charcoal); transform:translateY(-4px); box-shadow:0 20px 40px rgba(28,26,23,.15); z-index:2; }
+.menu-emoji { font-size:2.4rem; margin-bottom:20px; display:block; transition:transform .3s; }
+.menu-item:hover .menu-emoji { transform:scale(1.15) rotate(-5deg); }
+.menu-item-name { font-family:'Cormorant Garamond',serif; font-size:1.5rem; font-weight:400; color:var(--charcoal); margin-bottom:8px; transition:color .3s; }
+.menu-item:hover .menu-item-name { color:var(--cream); }
+.menu-item-desc { font-size:.78rem; line-height:1.7; color:var(--muted); margin-bottom:20px; transition:color .3s; }
+.menu-item:hover .menu-item-desc { color:rgba(245,240,232,.5); }
+.menu-item-footer { display:flex; justify-content:space-between; align-items:center; padding-top:16px; border-top:1px solid var(--border); }
+.menu-item:hover .menu-item-footer { border-color:rgba(201,168,76,.2); }
+.menu-price { font-family:'Cormorant Garamond',serif; font-size:1.4rem; color:var(--ember); transition:color .3s; }
+.menu-item:hover .menu-price { color:var(--gold-light); }
+.menu-badge-tag { font-size:.58rem; letter-spacing:.15em; text-transform:uppercase; background:rgba(201,168,76,.12); color:var(--gold); padding:4px 10px; border-radius:100px; border:1px solid rgba(201,168,76,.25); }
+.menu-item-feature { position:absolute; top:20px; right:20px; width:6px; height:6px; border-radius:50%; background:var(--ember); }
+
+/* EXPERIENCE */
+.experience { display:grid; grid-template-columns:1fr 1fr; gap:0; padding:0; min-height:600px; }
+.exp-visual { background:linear-gradient(160deg,#1c1a17,#2a1a0e); display:flex; align-items:center; justify-content:center; font-size:10rem; position:relative; min-height:500px; }
+.exp-visual::after { content:''; position:absolute; inset:0; background:radial-gradient(ellipse at center,rgba(184,74,30,.2),transparent 60%); }
+.exp-content { background:var(--cream); padding:80px 60px; display:flex; flex-direction:column; justify-content:center; }
+.exp-list { list-style:none; margin:40px 0; display:flex; flex-direction:column; gap:28px; }
+.exp-list li { display:flex; gap:20px; align-items:flex-start; }
+.exp-icon { width:42px; height:42px; background:rgba(184,74,30,.08); border:1px solid rgba(184,74,30,.2); border-radius:2px; display:flex; align-items:center; justify-content:center; font-size:1.1rem; flex-shrink:0; }
+.exp-item-title { font-family:'Cormorant Garamond',serif; font-size:1.1rem; font-weight:600; color:var(--charcoal); margin-bottom:4px; }
+.exp-item-desc { font-size:.78rem; color:var(--muted); line-height:1.7; }
+
+/* TESTIMONIALS */
+.testimonials { background:var(--charcoal); color:var(--cream); text-align:center; }
+.testimonials .section-eyebrow { justify-content:center; }
+.testimonials .section-eyebrow span { color:var(--gold-light); }
+.testimonials .section-eyebrow-line { background:var(--gold); }
+.testimonials .section-title { color:var(--cream); }
+.testimonials-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:2px; margin-top:60px; }
+.testimonial-card { background:rgba(255,255,255,.03); border:1px solid rgba(201,168,76,.1); padding:40px 36px; text-align:left; transition:background .3s; }
+.testimonial-card:hover { background:rgba(255,255,255,.06); }
+.testimonial-quote { font-family:'Cormorant Garamond',serif; font-size:1.15rem; font-style:italic; font-weight:300; line-height:1.8; color:rgba(245,240,232,.8); margin-bottom:28px; }
+.testimonial-quote::before { content:'\201C'; font-size:4rem; color:var(--gold); line-height:0; vertical-align:-.5em; margin-right:6px; }
+.testimonial-author { display:flex; align-items:center; gap:14px; padding-top:20px; border-top:1px solid rgba(201,168,76,.15); }
+.testimonial-avatar { width:40px; height:40px; border-radius:50%; background:linear-gradient(135deg,var(--ember),var(--gold)); display:flex; align-items:center; justify-content:center; font-size:1rem; }
+.testimonial-name { font-family:'Cormorant SC',serif; font-size:.85rem; color:var(--cream); letter-spacing:.08em; }
+.testimonial-role { font-size:.62rem; color:rgba(245,240,232,.4); margin-top:2px; }
+.testimonial-stars { color:var(--gold); font-size:.7rem; margin-bottom:16px; letter-spacing:3px; }
+
+/* RESERVATION */
+.reservation { background:linear-gradient(160deg,var(--ember) 0%,#8a2a10 100%); color:white; text-align:center; position:relative; overflow:hidden; }
+.reservation .section-eyebrow { justify-content:center; }
+.reservation .section-eyebrow span { color:rgba(255,255,255,.7); }
+.reservation .section-eyebrow-line { background:rgba(255,255,255,.4); }
+.reservation .section-title { color:white; margin-bottom:16px; }
+.reservation-sub { font-size:.9rem; opacity:.7; margin-bottom:50px; }
+.res-form { display:flex; gap:12px; max-width:800px; margin:0 auto; flex-wrap:wrap; justify-content:center; }
+.res-input { flex:1; min-width:150px; padding:14px 18px; background:rgba(255,255,255,.1); border:1px solid rgba(255,255,255,.2); border-radius:2px; color:white; font-family:'Jost',sans-serif; font-size:.82rem; outline:none; transition:border-color .3s,background .3s; }
+.res-input::placeholder { color:rgba(255,255,255,.5); }
+.res-input:focus { border-color:rgba(255,255,255,.6); background:rgba(255,255,255,.15); }
+.res-btn { background:white; color:var(--ember); padding:14px 32px; border:none; border-radius:2px; font-family:'Jost',sans-serif; font-size:.72rem; font-weight:600; letter-spacing:.18em; text-transform:uppercase; cursor:pointer; transition:transform .2s,box-shadow .2s; white-space:nowrap; }
+.res-btn:hover { transform:translateY(-2px); box-shadow:0 10px 20px rgba(0,0,0,.2); }
+.reservation-note { font-size:.68rem; opacity:.5; margin-top:20px; }
+
+/* FOOTER */
+footer { background:var(--charcoal); color:var(--cream); padding:60px 60px 40px; }
+.footer-contact-form { background:rgba(255,255,255,.03); border:1px solid rgba(201,168,76,.15); border-radius:4px; padding:28px 32px; margin-bottom:40px; }
+.footer-contact-form .fc-title { font-family:'Cormorant SC',serif; font-size:.8rem; letter-spacing:.2em; color:var(--gold-light); margin-bottom:16px; }
+.fc-row { display:flex; gap:10px; flex-wrap:wrap; }
+.fc-input { flex:1; min-width:160px; padding:10px 14px; background:rgba(255,255,255,.05); border:1px solid rgba(201,168,76,.2); border-radius:3px; color:var(--cream); font-family:'Jost',sans-serif; font-size:.8rem; outline:none; transition:border-color .2s; }
+.fc-input::placeholder { color:rgba(245,240,232,.3); }
+.fc-input:focus { border-color:rgba(201,168,76,.6); }
+.fc-btn { padding:10px 28px; background:transparent; border:1px solid var(--gold); color:var(--gold); border-radius:3px; font-family:'Jost',sans-serif; font-size:.7rem; letter-spacing:.15em; text-transform:uppercase; cursor:pointer; transition:all .2s; white-space:nowrap; }
+.fc-btn:hover { background:rgba(201,168,76,.1); }
+.footer-grid { display:grid; grid-template-columns:2fr 1fr 1fr 1fr; gap:60px; padding-bottom:50px; border-bottom:1px solid rgba(201,168,76,.1); margin-bottom:30px; }
+.footer-logo { font-family:'Cormorant SC',serif; font-size:1.5rem; font-weight:600; letter-spacing:.2em; margin-bottom:16px; }
+.footer-logo em { color:var(--ember); font-style:normal; }
+.footer-tagline { font-size:.8rem; line-height:1.8; color:rgba(245,240,232,.45); max-width:260px; margin-bottom:28px; }
+.footer-social { display:flex; gap:12px; }
+.footer-social a { width:36px; height:36px; border:1px solid rgba(201,168,76,.2); border-radius:2px; display:flex; align-items:center; justify-content:center; font-size:.9rem; text-decoration:none; transition:border-color .3s,background .3s; }
+.footer-social a:hover { border-color:var(--gold); background:rgba(201,168,76,.1); }
+.footer-col-title { font-family:'Cormorant SC',serif; font-size:.75rem; letter-spacing:.2em; color:var(--gold-light); margin-bottom:20px; }
+.footer-links { list-style:none; }
+.footer-links li { margin-bottom:12px; }
+.footer-links a { font-size:.78rem; color:rgba(245,240,232,.45); text-decoration:none; transition:color .3s; }
+.footer-links a:hover { color:var(--cream); }
+.footer-bottom { display:flex; justify-content:space-between; font-size:.65rem; color:rgba(245,240,232,.3); }
+
+/* SCROLL REVEAL */
+.reveal { opacity:0; transform:translateY(24px); transition:opacity .8s ease,transform .8s ease; }
+.reveal.visible { opacity:1; transform:translateY(0); }
+.reveal-delay-1 { transition-delay:.1s; }
+.reveal-delay-2 { transition-delay:.2s; }
+.reveal-delay-3 { transition-delay:.3s; }
+.reveal-delay-4 { transition-delay:.4s; }
+
+/* TOAST */
+#fb-toast { position:fixed; bottom:28px; right:28px; z-index:99999; padding:14px 22px; border-radius:4px; font-size:.8rem; font-family:'Jost',sans-serif; font-weight:500; max-width:320px; box-shadow:0 8px 30px rgba(0,0,0,.25); transition:opacity .35s,transform .35s; opacity:0; transform:translateY(10px); pointer-events:none; }
+
+@media(max-width:900px) {
+  nav,nav.scrolled { padding:20px 24px; }
+  .nav-links { display:none; }
+  section { padding:calc(var(--section-gap)*.7) 24px; }
+  .hero-content { padding:0 24px; max-width:100%; }
+  .hero-food,.hero-scroll { display:none; }
+  .hero-title { font-size:3.8rem; }
+  .about,.experience { grid-template-columns:1fr; }
+  .about-visual { height:300px; }
+  .menu-grid,.testimonials-grid { grid-template-columns:1fr; }
+  .menu-header { flex-direction:column; align-items:flex-start; gap:20px; }
+  .footer-grid { grid-template-columns:1fr 1fr; gap:30px; }
+}
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<!-- NAV -->
+<nav id="nav">
+  <a href="#" class="nav-logo">Ember <em>&</em> Salt</a>
+  <ul class="nav-links">
+    <li><a href="#menu">Menu</a></li>
+    <li><a href="#about">Our Story</a></li>
+    <li><a href="#experience">Experience</a></li>
+    <li><a href="#reserve" class="nav-reserve">Reserve a Table</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section class="hero" id="home">
+  <div class="hero-bg"></div>
+  <div class="hero-circle"><div class="hero-circle-inner"></div></div>
+  <div class="hero-content">
+    <div class="hero-eyebrow"><div class="hero-eyebrow-line"></div><span>Est. 2014 &middot; Fine Dining</span></div>
+    <h1 class="hero-title">Where Fire<br><em>Meets Flavor</em></h1>
+    <div class="hero-title-sub">Ember &amp; Salt</div>
+    <p class="hero-desc">A journey through bold, wood-fired cuisine and handcrafted cocktails in the heart of the city. Every plate is a story told in smoke, char, and salt.</p>
+    <div class="hero-actions">
+      <a href="#reserve" class="btn-primary">Reserve a Table</a>
+      <a href="#menu" class="btn-ghost">View Menu <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg></a>
+    </div>
+  </div>
+  <div class="hero-food">
+    <div class="food-card-main">
+      <div class="food-illustration">&#x1F969;</div>
+      <div class="food-tag"><div class="food-tag-name">Prime Wagyu Ribeye</div><div class="food-tag-desc">Wood-fired &middot; 48hr dry-aged</div></div>
+    </div>
+    <div class="food-card-small">&#x1F377;</div>
+    <div class="food-card-rating"><div class="stars">&#9733;&#9733;&#9733;&#9733;&#9733;</div><div class="score">4.9</div><div class="label">Rating</div></div>
+  </div>
+  <div class="hero-scroll"><div class="hero-scroll-line"></div><span>Scroll</span></div>
+</section>
+
+<!-- ABOUT -->
+<section class="about" id="about">
+  <div>
+    <div class="section-eyebrow reveal"><div class="section-eyebrow-line"></div><span>Our Story</span></div>
+    <h2 class="section-title reveal reveal-delay-1">Crafted with<br><em>Passion &amp; Fire</em></h2>
+    <p class="about-desc reveal reveal-delay-2">Founded by Chef Marco Reyes, Ember &amp; Salt was born from a simple belief: that the most honest cooking happens over an open flame. We source only from local farms and sustainable fisheries, letting the ingredients speak with fire and salt as our only amplifiers.</p>
+    <a href="#reserve" class="btn-primary reveal reveal-delay-3">Book Your Evening</a>
+    <div class="about-stats reveal reveal-delay-4">
+      <div><div class="about-stat-num">10+</div><div class="about-stat-label">Years of craft</div></div>
+      <div><div class="about-stat-num">3</div><div class="about-stat-label">Michelin stars</div></div>
+      <div><div class="about-stat-num">50k+</div><div class="about-stat-label">Happy guests</div></div>
+    </div>
+  </div>
+  <div class="about-visual reveal">
+    <div class="about-img-main">&#x1F525;</div>
+    <div class="about-img-small">&#x1F33F;</div>
+    <div class="about-badge">Chef's Table Available</div>
+  </div>
+</section>
+
+<!-- MENU -->
+<section class="menu" id="menu">
+  <div class="menu-header">
+    <div>
+      <div class="section-eyebrow reveal"><div class="section-eyebrow-line"></div><span>Signature Dishes</span></div>
+      <h2 class="section-title reveal reveal-delay-1">Our <em>Menu</em></h2>
+    </div>
+    <div class="menu-tabs reveal">
+      <button class="menu-tab active">Mains</button>
+      <button class="menu-tab">Starters</button>
+      <button class="menu-tab">Desserts</button>
+    </div>
+  </div>
+  <div class="menu-grid">
+    <div class="menu-item reveal"><div class="menu-item-feature"></div><span class="menu-emoji">&#x1F969;</span><div class="menu-item-name">Prime Wagyu Ribeye</div><div class="menu-item-desc">A5 Wagyu, wood-fired over oak. Served with truffle jus, roasted bone marrow and pickled shallots.</div><div class="menu-item-footer"><div class="menu-price">$148</div><span class="menu-badge-tag">Chef's Pick</span></div></div>
+    <div class="menu-item reveal reveal-delay-1"><span class="menu-emoji">&#x1F99E;</span><div class="menu-item-name">Ember Lobster Bisque</div><div class="menu-item-desc">Flame-roasted Maine lobster, saffron cream, chive oil and smoked paprika foam.</div><div class="menu-item-footer"><div class="menu-price">$62</div><span class="menu-badge-tag">Signature</span></div></div>
+    <div class="menu-item reveal reveal-delay-2"><span class="menu-emoji">&#x1F41F;</span><div class="menu-item-name">Wild Salmon en Croute</div><div class="menu-item-desc">Pacific salmon, herb crust, lemon beurre blanc, charred asparagus and micro herbs.</div><div class="menu-item-footer"><div class="menu-price">$78</div><span class="menu-badge-tag">Seasonal</span></div></div>
+    <div class="menu-item reveal"><span class="menu-emoji">&#x1F344;</span><div class="menu-item-name">Forest Mushroom Risotto</div><div class="menu-item-desc">Porcini, chanterelle, truffle oil, aged Parmigiano and a 63-degree egg. Vegetarian.</div><div class="menu-item-footer"><div class="menu-price">$44</div><span class="menu-badge-tag">Vegetarian</span></div></div>
+    <div class="menu-item reveal reveal-delay-1"><span class="menu-emoji">&#x1F986;</span><div class="menu-item-name">Duck Magret Flambe</div><div class="menu-item-desc">Free-range duck breast, cherry gastrique, confit leg croquette, wilted greens.</div><div class="menu-item-footer"><div class="menu-price">$88</div><span class="menu-badge-tag">New</span></div></div>
+    <div class="menu-item reveal reveal-delay-2"><span class="menu-emoji">&#x1F966;</span><div class="menu-item-name">Charred Cauliflower Steak</div><div class="menu-item-desc">Whole roasted cauliflower, romesco, almond crumb, herbs de Provence oil. Vegan.</div><div class="menu-item-footer"><div class="menu-price">$38</div><span class="menu-badge-tag">Vegan</span></div></div>
+  </div>
+</section>
+
+<!-- EXPERIENCE -->
+<section class="experience" id="experience">
+  <div class="exp-visual">&#x1F56F;</div>
+  <div class="exp-content">
+    <div class="section-eyebrow reveal"><div class="section-eyebrow-line"></div><span>The Experience</span></div>
+    <h2 class="section-title reveal reveal-delay-1">More Than<br><em>Just a Meal</em></h2>
+    <ul class="exp-list">
+      <li class="reveal reveal-delay-1"><div class="exp-icon">&#x1F525;</div><div><div class="exp-item-title">Open Wood-Fire Kitchen</div><div class="exp-item-desc">Watch our chefs work over live flames in our open theatre kitchen. Every dish crafted in full view.</div></div></li>
+      <li class="reveal reveal-delay-2"><div class="exp-icon">&#x1F377;</div><div><div class="exp-item-title">Award-Winning Wine Cellar</div><div class="exp-item-desc">Over 400 labels curated by our sommelier, spanning Old World classics to New World gems.</div></div></li>
+      <li class="reveal reveal-delay-3"><div class="exp-icon">&#x1F468;&#x200D;&#x1F373;</div><div><div class="exp-item-title">Private Chef's Table</div><div class="exp-item-desc">An intimate 8-course tasting experience with Chef Marco. Available by reservation only.</div></div></li>
+      <li class="reveal reveal-delay-4"><div class="exp-icon">&#x1F33F;</div><div><div class="exp-item-title">Farm-to-Table Sourcing</div><div class="exp-item-desc">Every ingredient sourced from within 100 miles. We visit our farmers weekly.</div></div></li>
+    </ul>
+  </div>
+</section>
+
+<!-- TESTIMONIALS -->
+<section class="testimonials">
+  <div class="section-eyebrow reveal"><div class="section-eyebrow-line"></div><span>Guest Reviews</span></div>
+  <h2 class="section-title reveal reveal-delay-1">Words from Our <em>Guests</em></h2>
+  <div class="testimonials-grid">
+    <div class="testimonial-card reveal"><div class="testimonial-stars">&#9733;&#9733;&#9733;&#9733;&#9733;</div><div class="testimonial-quote">The wagyu was the finest cut I have ever tasted. Ember and Salt is in a category of its own.</div><div class="testimonial-author"><div class="testimonial-avatar">&#x1F3A9;</div><div><div class="testimonial-name">James Whitfield</div><div class="testimonial-role">Food Critic, The Tribune</div></div></div></div>
+    <div class="testimonial-card reveal reveal-delay-1"><div class="testimonial-stars">&#9733;&#9733;&#9733;&#9733;&#9733;</div><div class="testimonial-quote">Our anniversary dinner was perfect in every way. The ambiance, the service, the food &mdash; it all felt like theater.</div><div class="testimonial-author"><div class="testimonial-avatar">&#x1F4AB;</div><div><div class="testimonial-name">Sofia and Daniel R.</div><div class="testimonial-role">Regular Guests</div></div></div></div>
+    <div class="testimonial-card reveal reveal-delay-2"><div class="testimonial-stars">&#9733;&#9733;&#9733;&#9733;&#9733;</div><div class="testimonial-quote">The chef's table experience was worth every penny. Chef Marco told us the story behind each course. Pure artistry.</div><div class="testimonial-author"><div class="testimonial-avatar">&#x1F31F;</div><div><div class="testimonial-name">Priya Nair</div><div class="testimonial-role">Lifestyle Editor</div></div></div></div>
+  </div>
+</section>
+
+<!-- RESERVATION -->
+<section class="reservation" id="reserve">
+  <div class="section-eyebrow reveal"><div class="section-eyebrow-line"></div><span>Reservations</span></div>
+  <h2 class="section-title reveal reveal-delay-1">Reserve Your <em>Table</em></h2>
+  <p class="reservation-sub reveal reveal-delay-2">Open Tuesday&ndash;Sunday &middot; Dinner from 6 PM &middot; Lunch from 12 PM (Fri&ndash;Sun)</p>
+  <div class="res-form reveal reveal-delay-2">
+    <input class="res-input" id="res-name"  type="text"   placeholder="Your Name"/>
+    <input class="res-input" id="res-date"  type="date"/>
+    <input class="res-input" id="res-party" type="number" placeholder="Party size" min="1" max="20"/>
+    <input class="res-input" id="res-email" type="email"  placeholder="Email (optional)"/>
+    <button class="res-btn" id="resBtn" onclick="window.handleReservation()">Confirm &#x2192;</button>
+  </div>
+  <div class="reservation-note reveal reveal-delay-3">Or call us at +1 (212) 555 EMBER &middot; Dress code: Smart casual</div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-contact-form">
+    <div class="fc-title">Send Us a Message</div>
+    <div class="fc-row">
+      <input class="fc-input" id="fc-name"  placeholder="Your Name"/>
+      <input class="fc-input" id="fc-email" placeholder="Email Address" type="email"/>
+      <input class="fc-input" id="fc-msg"   placeholder="Your message&hellip;"/>
+      <button class="fc-btn" onclick="window.sendMessage()">Send &#x2192;</button>
+    </div>
+  </div>
+  <div class="footer-grid">
+    <div>
+      <div class="footer-logo">Ember <em>&</em> Salt</div>
+      <div class="footer-tagline">Where fire meets flavor. A wood-fired fine dining experience in the heart of the city since 2014.</div>
+      <div class="footer-social"><a href="#">&#x1F426;</a><a href="#">&#x1F4F7;</a><a href="#">&#x1F44D;</a><a href="#">&#x25B6;</a></div>
+    </div>
+    <div>
+      <div class="footer-col-title">Navigate</div>
+      <ul class="footer-links"><li><a href="#home">Home</a></li><li><a href="#about">Our Story</a></li><li><a href="#menu">Menu</a></li><li><a href="#experience">Experience</a></li><li><a href="#reserve">Reservations</a></li></ul>
+    </div>
+    <div>
+      <div class="footer-col-title">Visit</div>
+      <ul class="footer-links"><li><a href="#">42 Hearth Lane</a></li><li><a href="#">New York, NY 10012</a></li><li><a href="#">+1 (212) 555 EMBER</a></li><li><a href="#">hello@emberandsalt.com</a></li></ul>
+    </div>
+    <div>
+      <div class="footer-col-title">Hours</div>
+      <ul class="footer-links"><li><a href="#">Mon: Closed</a></li><li><a href="#">Tue&ndash;Thu: 6&ndash;10 PM</a></li><li><a href="#">Fri&ndash;Sun: 12&ndash;3, 6&ndash;11 PM</a></li><li><a href="#">Chef's Table: By Appt.</a></li></ul>
+    </div>
+  </div>
+  <div class="footer-bottom"><span>&copy; 2025 Ember &amp; Salt. All rights reserved.</span><span>Crafted with fire &amp; passion</span></div>
+</footer>
+
+<div id="fb-toast"></div>
+
+<script type="module">
+import { initializeApp }
+  from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getFirestore, collection, addDoc, serverTimestamp }
+  from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { getAnalytics }
+  from "https://www.gstatic.com/firebasejs/10.12.2/firebase-analytics.js";
+
+const firebaseConfig = {
+  apiKey:            "AIzaSyCU1SBvAG9lIobvVkGB2hjp4Vhw9UuT3RI",
+  authDomain:        "ember-and-salt.firebaseapp.com",
+  databaseURL:       "https://ember-and-salt-default-rtdb.firebaseio.com",
+  projectId:         "ember-and-salt",
+  storageBucket:     "ember-and-salt.firebasestorage.app",
+  messagingSenderId: "578756862938",
+  appId:             "1:578756862938:web:f3092e0835d1e3663e96e3",
+  measurementId:     "G-Y0NF4Y63RE"
+};
+
+const app = initializeApp(firebaseConfig);
+const db  = getFirestore(app);
+try { getAnalytics(app); } catch(e) {}
+
+/* TOAST */
+function toast(msg, type) {
+  const el = document.getElementById('fb-toast');
+  el.textContent = msg;
+  el.style.background = type === 'error' ? '#b84a1e' : '#1c1a17';
+  el.style.color = '#f5f0e8';
+  el.style.borderLeft = '3px solid ' + (type === 'error' ? '#ff8080' : '#c9a84c');
+  el.style.opacity = '1';
+  el.style.transform = 'translateY(0)';
+  clearTimeout(el._t);
+  el._t = setTimeout(() => { el.style.opacity='0'; el.style.transform='translateY(10px)'; }, 3500);
+}
+
+/* RESERVATIONS */
+window.handleReservation = async function() {
+  const name  = document.getElementById('res-name').value.trim();
+  const date  = document.getElementById('res-date').value;
+  const party = document.getElementById('res-party').value.trim();
+  const email = document.getElementById('res-email').value.trim();
+  const btn   = document.getElementById('resBtn');
+  if (!name || !date || !party) {
+    btn.textContent = '⚠ Fill all fields';
+    btn.style.background = '#fde8e8'; btn.style.color = '#b84a1e';
+    setTimeout(() => { btn.textContent='Confirm →'; btn.style.background='white'; btn.style.color='var(--ember)'; }, 2000);
+    return;
+  }
+  btn.textContent = 'Saving…'; btn.disabled = true;
+  try {
+    await addDoc(collection(db, 'reservations'), { name, date, partySize: parseInt(party)||party, email: email||null, status:'pending', createdAt: serverTimestamp() });
+    btn.textContent = '✓ Confirmed!';
+    btn.style.background = '#d4ffd4'; btn.style.color = '#1a6e1a';
+    ['res-name','res-date','res-party','res-email'].forEach(id => document.getElementById(id).value='');
+    toast('Reservation saved! See you on ' + date + ', ' + name + '.');
+    setTimeout(() => { btn.textContent='Confirm →'; btn.style.background='white'; btn.style.color='var(--ember)'; btn.disabled=false; }, 3000);
+  } catch(err) {
+    console.error(err);
+    toast('Error: ' + err.message, 'error');
+    btn.textContent = '✗ Try again'; btn.style.background='#fde8e8'; btn.style.color='#b84a1e'; btn.disabled=false;
+    setTimeout(() => { btn.textContent='Confirm →'; btn.style.background='white'; btn.style.color='var(--ember)'; }, 3000);
+  }
+};
+
+/* MESSAGES */
+window.sendMessage = async function() {
+  const name  = document.getElementById('fc-name').value.trim();
+  const email = document.getElementById('fc-email').value.trim();
+  const msg   = document.getElementById('fc-msg').value.trim();
+  if (!name || !email || !msg) { toast('Please fill in all contact fields.', 'error'); return; }
+  try {
+    await addDoc(collection(db, 'messages'), { name, email, message: msg, createdAt: serverTimestamp() });
+    document.getElementById('fc-name').value='';
+    document.getElementById('fc-email').value='';
+    document.getElementById('fc-msg').value='';
+    toast('Message sent! We will be in touch shortly.');
+  } catch(err) {
+    console.error(err);
+    toast('Could not send: ' + err.message, 'error');
+  }
+};
+
+/* CURSOR */
+const cursor = document.getElementById('cursor');
+const ring   = document.getElementById('cursorRing');
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove', e => { mx=e.clientX; my=e.clientY; cursor.style.left=mx+'px'; cursor.style.top=my+'px'; });
+(function loop(){ rx+=(mx-rx)*.12; ry+=(my-ry)*.12; ring.style.left=rx+'px'; ring.style.top=ry+'px'; requestAnimationFrame(loop); })();
+
+/* NAV */
+const nav = document.getElementById('nav');
+window.addEventListener('scroll', () => nav.classList.toggle('scrolled', window.scrollY > 60));
+
+/* SCROLL REVEAL */
+const obs = new IntersectionObserver(entries => {
+  entries.forEach(e => { if(e.isIntersecting){ e.target.classList.add('visible'); obs.unobserve(e.target); } });
+}, { threshold: 0.12 });
+document.querySelectorAll('.reveal').forEach(el => obs.observe(el));
+
+/* MENU TABS */
+document.querySelectorAll('.menu-tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    document.querySelectorAll('.menu-tab').forEach(t => t.classList.remove('active'));
+    tab.classList.add('active');
+  });
+});
+</script>
+</body>
+</html>
